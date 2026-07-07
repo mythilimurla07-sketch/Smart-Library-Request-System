@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Library Request Portal - ServiceNow</title>
+  <!-- Google Fonts & FontAwesome for icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme">
+  <!-- ServiceNow System Top Navbar -->
+  <header class="sn-navbar">
+    <div class="nav-container">
+      <div class="nav-left">
+        <div class="sn-logo">
+          <i class="fa-solid fa-book-bookmark logo-icon"></i>
+          <span>service<strong>now</strong></span>
+        </div>
+        <div class="vertical-divider"></div>
+        <span class="portal-title">Academic Library Service Portal</span>
+      </div>
+      <div class="nav-center">
+        <ul class="nav-menu">
+          <li class="active"><a href="#"><i class="fa-solid fa-house"></i> Home</a></li>
+          <li><a href="#"><i class="fa-solid fa-graduation-cap"></i> Student Services</a></li>
+          <li><a href="#"><i class="fa-solid fa-barcode"></i> Book Catalog</a></li>
+          <li><a href="#"><i class="fa-solid fa-circle-question"></i> FAQ Help</a></li>
+        </ul>
+      </div>
+      <div class="nav-right">
+        <div class="notification-bell" id="notificationBellBtn">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge" id="notificationBadge">0</span>
+        </div>
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <div class="user-profile">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100&auto=format&fit=crop" alt="Student Avatar" class="avatar">
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-role">x_slrw.student, x_slrw.user</span>
+          </div>
+          <i class="fa-solid fa-chevron-down profile-arrow"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Evaluator Info Bar (Contains review links) -->
+  <section class="evaluator-info-bar">
+    <div class="evaluator-container">
+      <div class="eval-notice">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><strong>Evaluator Notice:</strong> Review and verify this ServiceNow workflow mockup project using the links provided here.</span>
+      </div>
+      <div class="eval-links-group">
+        <a href="https://github.com/mithravindha/serviceNow-Library-Workflow" target="_blank" class="eval-btn eval-github-link">
+          <i class="fa-brands fa-github"></i> GitHub Repository
+        </a>
+        <a href="http://localhost:8000" target="_blank" class="eval-btn primary-eval eval-demo-link">
+          <i class="fa-solid fa-square-rss"></i> Live Demo Link
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ServiceNow Portal Hero Section -->
+  <section class="portal-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Smart Library Request System</h1>
+      <p>Request academic textbooks, track checkout status, and review active loans seamlessly within your student portal.</p>
+      <div class="search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" placeholder="Search book title, author, category, or ISBN number..." id="portalSearch">
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Grid Layout -->
+  <main class="portal-body">
+    <div class="portal-container">
+      
+      <!-- LEFT COLUMN: User Portal Widget -->
+      <section class="portal-widget-card" id="userRequestWidget">
+        <div class="card-header-bar">
+          <h2><i class="fa-solid fa-square-poll-horizontal text-primary"></i> Library Request Widget</h2>
+          <span class="widget-badge">ID: widget-slrw-request</span>
+        </div>
+        
+        <div class="widget-tabs">
+          <button class="w-tab active" id="tabNewRequestBtn" onclick="switchWidgetTab('new-request')">
+            <i class="fa-solid fa-plus-circle"></i> New Request
+          </button>
+          <button class="w-tab" id="tabMyRequestsBtn" onclick="switchWidgetTab('my-requests')">
+            <i class="fa-solid fa-list-ul"></i> My Requests 
+            <span class="count-badge" id="myRequestsCount">0</span>
+          </button>
+        </div>
+
+        <!-- Tab Content 1: New Request -->
+        <div class="tab-pane active" id="paneNewRequest">
+          <!-- Step 1: Select Book -->
+          <div class="booking-section">
+            <h3 class="section-title"><span class="step-num">1</span> Select Book from Inventory</h3>
+            <!-- Catalog Filter Row -->
+            <div class="catalog-filters" id="catalogFilterBar">
+              <!-- Dynamically generated -->
+            </div>
+            <!-- Books Grid List -->
+            <div class="books-grid" id="booksSelector">
+              <!-- Books dynamically loaded -->
+            </div>
+          </div>
+
+          <!-- Step 2 & 3: Borrow Form details -->
+          <div class="booking-section request-form-section hidden" id="requestFormSection">
+            <h3 class="section-title"><span class="step-num">2</span> Borrow Settings & Purpose</h3>
+            <form id="bookRequestForm" onsubmit="handleFormSubmit(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="borrowDuration"><i class="fa-solid fa-hourglass-half"></i> Duration: <span id="durationDaysDisplay">7 days</span></label>
+                  <input type="range" id="borrowDuration" min="1" max="21" value="7" style="margin-top: 6px;">
+                </div>
+                <div class="form-group">
+                  <label for="approverSelect"><i class="fa-solid fa-user-shield"></i> Librarian Approver *</label>
+                  <select id="approverSelect" required>
+                    <option value="librarian.alice@university.edu">Librarian Alice (Central Desk)</option>
+                    <option value="librarian.bob@university.edu">Librarian Bob (Engineering Wing)</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label for="requestPurpose"><i class="fa-solid fa-pencil"></i> Request Reason / Course Requirement *</label>
+                  <textarea id="requestPurpose" placeholder="E.g., Preparing for midterms, reading assignment for CS101, research reference" required minlength="5"></textarea>
+                </div>
+              </div>
+
+              <!-- Cost Estimator / Fine Panel -->
+              <div class="cost-estimator-panel" id="costEstimator">
+                <div class="cost-row">
+                  <span>Selected Book:</span>
+                  <span id="rateValue" style="font-weight: 600;">None</span>
+                </div>
+                <div class="cost-row">
+                  <span>Requested Loan Period:</span>
+                  <span id="durationValue">0 days</span>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 8px 0;">
+                <div class="cost-row total">
+                  <span>Late Return Fine Risk:</span>
+                  <span id="fineRiskValue">$0.00</span>
+                </div>
+                <p class="cost-note">* Standard borrow policy allows 7 days interest-free. Exceeding SLA incurs a mock fee of $0.50 per day.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="resetRequestForm()"><i class="fa-solid fa-rotate-left"></i> Reset Selection</button>
+                <button type="submit" class="btn btn-primary" id="submitRequestBtn"><i class="fa-solid fa-share-from-square"></i> Submit Borrow Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab Content 2: My Requests -->
+        <div class="tab-pane" id="paneMyRequests">
+          <div class="bookings-table-wrapper">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Book Title</th>
+                  <th>Request Date</th>
+                  <th>Duration</th>
+                  <th>Librarian</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="myRequestsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+            <div class="empty-state" id="myRequestsEmpty">
+              <i class="fa-solid fa-book-bookmark empty-icon"></i>
+              <p>You have no library borrow requests logged. Select a book from the list to request it.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Developer Hub & Approver Panel -->
+      <section class="portal-widget-card" id="developerHubWidget">
+        <div class="card-header-bar dev-header">
+          <h2><i class="fa-solid fa-gear text-secondary"></i> Librarian & Developer Hub</h2>
+          <span class="widget-badge secondary">System Admin Explorer</span>
+        </div>
+
+        <div class="dev-tabs">
+          <button class="dev-tab active" id="devTabApprover" onclick="switchDevTab('approver')">
+            <i class="fa-solid fa-clipboard-check"></i> Approvals
+            <span class="count-badge danger" id="pendingApprovalsCount">0</span>
+          </button>
+          <button class="dev-tab" id="devTabSchema" onclick="switchDevTab('schema')">
+            <i class="fa-solid fa-sitemap"></i> Schemas
+          </button>
+          <button class="dev-tab" id="devTabFlow" onclick="switchDevTab('flow')">
+            <i class="fa-solid fa-network-wired"></i> Workflow Flows
+          </button>
+          <button class="dev-tab" id="devTabJobs" onclick="switchDevTab('jobs')">
+            <i class="fa-solid fa-stopwatch"></i> Scheduled Jobs
+          </button>
+          <button class="dev-tab" id="devTabApi" onclick="switchDevTab('api')">
+            <i class="fa-solid fa-terminal"></i> API Explorer
+          </button>
+          <button class="dev-tab" id="devTabSettings" onclick="switchDevTab('settings')">
+            <i class="fa-solid fa-link"></i> Evaluator Settings
+          </button>
+          <button class="dev-tab" id="devTabUpdateSet" onclick="switchDevTab('update-set')">
+            <i class="fa-solid fa-download"></i> Update Set
+          </button>
+        </div>
+
+        <!-- Dev Pane 1: Approvals Console -->
+        <div class="dev-pane active" id="devPaneApprover">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-inbox"></i> Librarian Pending Approvals</h3>
+            <p>Process pending requests. In a real environment, this utilizes the <strong>sysapproval_approver</strong> workflow schema.</p>
+          </div>
+
+          <div class="approvals-list" id="approvalsList">
+            <!-- Dynamic approvals list -->
+          </div>
+          <div class="empty-state" id="approvalsEmpty">
+            <i class="fa-solid fa-circle-check empty-icon text-success"></i>
+            <p>Queue is empty! All student borrow requests have been processed.</p>
+          </div>
+        </div>
+
+        <!-- Dev Pane 2: Table Schema Explorer -->
+        <div class="dev-pane" id="devPaneSchema">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-table"></i> Data Dictionary Schema (`sys_db_object`)</h3>
+            <p>Custom ServiceNow database tables configured for the application scope (`x_slrw`). Toggle tables below to inspect schemas.</p>
+          </div>
+
+          <div class="schema-layout">
+            <!-- Table 1: x_slrw_book -->
+            <div class="schema-table-card card-collapsible active" id="schemaTableBook">
+              <div class="table-header" onclick="toggleSchemaCard('schemaTableBook')">
+                <span class="db-table-name">x_slrw_book</span>
+                <span class="db-table-label">Library Book Inventory</span>
+                <i class="fa-solid fa-chevron-up toggle-arrow"></i>
+              </div>
+              <div class="table-columns">
+                <table>
+                  <thead>
+                    <tr><th>Column</th><th>Label</th><th>Type</th><th>Constraint</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>sys_id</td><td>Sys ID</td><td>GUID</td><td>Primary Key</td></tr>
+                    <tr><td>title</td><td>Book Title</td><td>String (150)</td><td>Mandatory</td></tr>
+                    <tr><td>author</td><td>Author Name</td><td>String (100)</td><td></td></tr>
+                    <tr><td>category</td><td>Category</td><td>Choice</td><td>Choice List</td></tr>
+                    <tr><td>total_copies</td><td>Total Copies</td><td>Integer</td><td>Default: 1</td></tr>
+                    <tr><td>available_copies</td><td>Available Copies</td><td>Integer</td><td>Computed</td></tr>
+                    <tr><td>isbn</td><td>ISBN</td><td>String (20)</td><td>Unique</td></tr>
+                    <tr><td>location</td><td>Shelf Location</td><td>String (40)</td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Table 2: x_slrw_request -->
+            <div class="schema-table-card card-collapsible active" id="schemaTableRequest">
+              <div class="table-header" onclick="toggleSchemaCard('schemaTableRequest')">
+                <span class="db-table-name">x_slrw_request</span>
+                <span class="db-table-label">Book Borrowing Request</span>
+                <i class="fa-solid fa-chevron-up toggle-arrow"></i>
+              </div>
+              <div class="table-columns">
+                <table>
+                  <thead>
+                    <tr><th>Column</th><th>Label</th><th>Type</th><th>Constraint</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>sys_id</td><td>Sys ID</td><td>GUID</td><td>Primary Key</td></tr>
+                    <tr><td>number</td><td>Request Number</td><td>String (Auto)</td><td>Unique (REQXXXXX)</td></tr>
+                    <tr><td>book</td><td>Selected Book</td><td>Reference</td><td>Foreign Key -> x_slrw_book</td></tr>
+                    <tr><td>borrow_date</td><td>Borrow Date</td><td>Date</td><td></td></tr>
+                    <tr><td>duration_days</td><td>Duration Days</td><td>Integer</td><td>Default: 7</td></tr>
+                    <tr><td>requester</td><td>Student Requester</td><td>Reference</td><td>Foreign Key -> sys_user</td></tr>
+                    <tr><td>approver</td><td>Librarian</td><td>Reference</td><td>Foreign Key -> sys_user</td></tr>
+                    <tr><td>purpose</td><td>Purpose</td><td>String (1000)</td><td>Mandatory</td></tr>
+                    <tr><td>status</td><td>Request Status</td><td>Choice</td><td>Default: requested</td></tr>
+                    <tr><td>comments</td><td>Comments</td><td>String (500)</td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dev Pane 3: Flow Designer Flow Simulator -->
+        <div class="dev-pane" id="devPaneFlow">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-diagram-project"></i> Flow Designer Workflow Execution</h3>
+            <p>Step-by-step progress tracking of the Flow Designer triggers and action sequences when a borrow ticket is submitted.</p>
+          </div>
+
+          <div class="flow-designer-container">
+            <div class="flow-step" id="flowStepTrigger">
+              <div class="flow-step-marker"><i class="fa-solid fa-play"></i></div>
+              <div class="flow-step-details">
+                <span class="step-category">TRIGGER</span>
+                <h4>Record Created on x_slrw_request</h4>
+                <p>Runs automatically when student submits a request.</p>
+              </div>
+              <div class="flow-step-status"><i class="fa-solid fa-circle-check text-success"></i> Active</div>
+            </div>
+
+            <div class="flow-step-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+
+            <div class="flow-step" id="flowStepAction1">
+              <div class="flow-step-marker">1</div>
+              <div class="flow-step-details">
+                <span class="step-category">ACTION</span>
+                <h4>Check Book Catalog Stock</h4>
+                <p>Lookup available_copies on x_slrw_book record. Verify count > 0.</p>
+              </div>
+              <div class="flow-step-status"><i class="fa-solid fa-circle-check text-success"></i> Validated</div>
+            </div>
+
+            <div class="flow-step-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+
+            <div class="flow-step" id="flowStepAction2">
+              <div class="flow-step-marker">2</div>
+              <div class="flow-step-details">
+                <span class="step-category">ACTION</span>
+                <h4>Librarian Approval Task</h4>
+                <p>Assign approval request to the specified Librarian user in sysapproval_approver.</p>
+              </div>
+              <div class="flow-step-status state-pending" id="flowApprovalStatus">Idle</div>
+            </div>
+
+            <div class="flow-step-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+
+            <div class="flow-branch-row">
+              <div class="flow-branch branch-approve">
+                <span class="branch-label text-success"><i class="fa-solid fa-check"></i> IF APPROVED</span>
+                <div class="flow-step mini-step">
+                  <div class="flow-step-marker"><i class="fa-solid fa-circle-chevron-right"></i></div>
+                  <div class="flow-step-details">
+                    <h4>Decrease Stock Count</h4>
+                    <p>Update x_slrw_book: decrement available_copies by 1.</p>
+                  </div>
+                </div>
+                <div class="flow-step-arrow mini-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="flow-step mini-step">
+                  <div class="flow-step-marker"><i class="fa-solid fa-envelope"></i></div>
+                  <div class="flow-step-details">
+                    <h4>Notify Student</h4>
+                    <p>Trigger email template with shelf location and SLA details.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-branch branch-reject">
+                <span class="branch-label text-danger"><i class="fa-solid fa-xmark"></i> IF REJECTED</span>
+                <div class="flow-step mini-step">
+                  <div class="flow-step-marker"><i class="fa-solid fa-circle-chevron-right"></i></div>
+                  <div class="flow-step-details">
+                    <h4>Update Request Status</h4>
+                    <p>Set status to 'Rejected' and append feedback.</p>
+                  </div>
+                </div>
+                <div class="flow-step-arrow mini-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="flow-step mini-step">
+                  <div class="flow-step-marker"><i class="fa-solid fa-envelope"></i></div>
+                  <div class="flow-step-details">
+                    <h4>Send Rejection Alert</h4>
+                    <p>Email student explaining reason for rejection.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dev Pane 4: Scheduled Jobs & Rules -->
+        <div class="dev-pane" id="devPaneJobs">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-clock"></i> Scheduled Scripts & Business Policies</h3>
+            <p>Background tasks and validation scripts checking system compliance and borrow period violations.</p>
+          </div>
+
+          <div class="jobs-grid">
+            <div class="job-card">
+              <div class="job-card-header">
+                <h4><i class="fa-solid fa-gears text-primary"></i> Scheduled Script Execution (Scheduled Job)</h4>
+                <span class="job-frequency">Runs Daily at 02:00 AM</span>
+              </div>
+              <h5 class="job-name">Library Overdue Loan & Late Fine Checker</h5>
+              <p class="job-description">Scans approved borrowing records that exceed standard duration dates. Marks them Overdue, calculates a fine, and sends warning alerts.</p>
+              <div class="job-code-snippet">
+                <pre><code>// ServiceNow Server Script
+var grReq = new GlideRecord('x_slrw_request');
+grReq.addQuery('status', 'approved');
+grReq.addQuery('borrow_date', '<', gs.daysAgo(7));
+grReq.query();
+while(grReq.next()) {
+    grReq.is_overdue = true;
+    grReq.comments = 'SLA fine of $2.50 applied automatically.';
+    grReq.update();
+}</code></pre>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="triggerScheduledJob('overdue')"><i class="fa-solid fa-play"></i> Force Run Overdue Check</button>
+            </div>
+
+            <div class="job-card">
+              <div class="job-card-header">
+                <h4><i class="fa-solid fa-gears text-warning"></i> Scheduled Script Execution (Scheduled Job)</h4>
+                <span class="job-frequency">Runs Every 30 Minutes</span>
+              </div>
+              <h5 class="job-name">Idle Pending Request Expirer</h5>
+              <p class="job-description">Identifies requests that have remained pending approval for more than 48 hours and auto-cancels them to unlock inventory locks.</p>
+              <div class="job-code-snippet">
+                <pre><code>// Cancel stale pending check-outs
+var grReq = new GlideRecord('x_slrw_request');
+grReq.addQuery('status', 'requested');
+grReq.addQuery('sys_created_on', '<', gs.hoursAgo(48));
+grReq.query();
+while(grReq.next()) {
+    grReq.status = 'cancelled';
+    grReq.comments = 'Cancelled due to librarian inactivity (48h).';
+    grReq.update();
+}</code></pre>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="triggerScheduledJob('expire')"><i class="fa-solid fa-play"></i> Force Run Expiry Job</button>
+            </div>
+
+            <div class="job-card">
+              <div class="job-card-header">
+                <h4><i class="fa-solid fa-shield-halved text-success"></i> Active Policies & Security Rules</h4>
+                <span class="job-frequency">Security Enforcement</span>
+              </div>
+              <div class="rules-list">
+                <div class="rule-item">
+                  <span class="badge badge-info">Client Script</span>
+                  <strong>onChange: Borrow Duration</strong>
+                  <p>Client-side rule limiting maximum borrow duration to 21 days for student requests.</p>
+                </div>
+                <div class="rule-item">
+                  <span class="badge badge-warning">Business Rule</span>
+                  <strong>before insert/update (x_slrw_request)</strong>
+                  <p>Server-side database block: Rejects transaction if double request for identical book is active.</p>
+                </div>
+                <div class="rule-item">
+                  <span class="badge badge-error">Access Control (ACL)</span>
+                  <strong>Read Record (x_slrw_request)</strong>
+                  <p>Ensures students can only view their own requests, while librarians can view requests scoped to their area.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dev Pane 5: REST API Explorer -->
+        <div class="dev-pane" id="devPaneApi">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-network-wired"></i> Scripted REST API Sandbox</h3>
+            <p>Interact with custom Scripted REST API endpoints defined under the `/api/x_slrw/library` namespace. Send GET and POST requests below.</p>
+          </div>
+
+          <div class="api-sandbox-grid">
+            <div class="api-selector-panel">
+              <div class="form-group">
+                <label for="apiEndpointSelect">Select API Namespace</label>
+                <select id="apiEndpointSelect" onchange="updateApiSandboxDescription()">
+                  <option value="GET_BOOKS">GET /api/x_slrw/library/books</option>
+                  <option value="POST_REQUEST">POST /api/x_slrw/library/request</option>
+                  <option value="GET_MY_REQUESTS">GET /api/x_slrw/library/get_user_requests</option>
+                </select>
+              </div>
+              <div class="api-details-desc">
+                <p id="apiEndpointDescription">Fetches real-time status and availability counts for all books cataloged in table x_slrw_book.</p>
+                <div class="headers-panel">
+                  <h5>HTTP Request Headers</h5>
+                  <code>Accept: application/json</code>
+                  <code>Content-Type: application/json</code>
+                  <code>Authorization: Basic YWRtaW46cGFzc3dvcmQxMjM=</code>
+                </div>
+                <div class="api-params-section id="apiParamsContainer">
+                  <!-- Dynamic params -->
+                </div>
+                <div class="api-payload-section hidden" id="apiPayloadContainer">
+                  <h5>Request Body JSON</h5>
+                  <textarea id="apiRequestPayloadText">{\n  "book_id": "bk-algo",\n  "duration_days": 10,\n  "purpose": "Graph theory thesis project reference"\n}</textarea>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="executeApiSandboxRequest()"><i class="fa-solid fa-play"></i> Send API Sandbox Request</button>
+            </div>
+
+            <div class="api-console-panel">
+              <div class="console-header">
+                <span>Response Console</span>
+                <span class="status-pill" id="apiConsoleStatus">Idle</span>
+              </div>
+              <div class="console-body">
+                <pre><code id="apiConsoleOutput">// Send a request to see JSON response output.</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dev Pane 6: Evaluator Settings -->
+        <div class="dev-pane" id="devPaneSettings">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-link"></i> Evaluator Configuration Settings</h3>
+            <p>Update the GitHub repository and live demo links below. These will dynamically write to the portal top bar and documentation references.</p>
+          </div>
+
+          <form id="evaluatorSettingsForm" onsubmit="updateEvaluatorLinks(event)">
+            <div class="form-grid" style="margin-bottom: 20px;">
+              <div class="form-group full-width">
+                <label for="settingGitHubUrl"><i class="fa-brands fa-github"></i> GitHub Repository URL</label>
+                <input type="url" id="settingGitHubUrl" required style="width: 100%;">
+              </div>
+              <div class="form-group full-width">
+                <label for="settingDemoUrl"><i class="fa-solid fa-globe"></i> Live Demo Portal URL</label>
+                <input type="url" id="settingDemoUrl" required style="width: 100%;">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save &amp; Update Links</button>
+          </form>
+        </div>
+
+        <!-- Dev Pane 7: Update Set Downloader -->
+        <div class="dev-pane" id="devPaneUpdateSet">
+          <div class="pane-intro">
+            <h3><i class="fa-solid fa-file-export"></i> Remote Update Set XML Download</h3>
+            <p>Export the compiled remote update set file containing custom table schemas, dictionary entries, widgets, and access rules to import directly into a real ServiceNow Personal Developer Instance (PDI).</p>
+          </div>
+
+          <div class="update-set-card">
+            <div class="update-set-icon-large">
+              <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <div class="update-set-meta">
+              <h4>library_request_workflow_update_set.xml</h4>
+              <p>Contains database tables (x_slrw_book, x_slrw_request), choice entries, security access controls, and AngularJS client/server widget code.</p>
+              
+              <ul class="meta-list">
+                <li><i class="fa-solid fa-tag"></i> Namespace Scope: <strong>x_slrw</strong></li>
+                <li><i class="fa-solid fa-list-check"></i> Contained Updates: <strong>28 XML Nodes</strong></li>
+                <li><i class="fa-solid fa-laptop"></i> Target compatibility: <strong>Washington DC, Vancouver, Utah</strong></li>
+              </ul>
+              
+              <button class="btn btn-primary btn-lg" onclick="downloadUpdateSetXml()"><i class="fa-solid fa-download"></i> Generate &amp; Download Remote Update Set</button>
+            </div>
+          </div>
+
+          <div class="xml-preview-panel">
+            <h4>XML Update Set Preview (Header structure)</h4>
+            <div class="xml-preview-container">
+              <pre><code id="updateSetXmlPreview">// Click Generate or load to see XML template preview...</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Notification Drawer Slide-out -->
+  <div class="notification-drawer" id="notificationDrawer">
+    <div class="drawer-header">
+      <h3><i class="fa-solid fa-envelope-open-text"></i> System Notification Log</h3>
+      <button class="btn-close" id="notificationDrawerCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-body" id="notificationDrawerBody">
+      <!-- Notifications logged dynamically -->
+    </div>
+  </div>
+
+  <!-- Booking Details Ticket Modal -->
+  <div class="modal-overlay hidden" id="ticketModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="ticketModalTitle">ServiceNow Ticket Information</h3>
+        <button class="modal-close-btn" onclick="closeTicketModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="ticketModalBody">
+        <!-- Ticket detail contents -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications system container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="portal_widget.js"></script>
+  <script src="backend_visualizer.js"></script>
+  <script src="update_set_generator.js"></script>
+</body>
+</html>
